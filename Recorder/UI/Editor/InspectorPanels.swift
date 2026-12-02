@@ -172,7 +172,8 @@ struct BackgroundInspector: View {
             InspectorLabeled("Shape") {
                 AspectPicker(
                     selection: editor.settingBinding(\.canvas.aspect, actionName: "Change Shape"),
-                    sourceAspect: sourceAspect
+                    sourceAspect: sourceAspect,
+                    columns: 4
                 )
                 InspectorHint(editor.editSettings.canvas.aspect.useCase)
             }
@@ -258,17 +259,26 @@ private struct BackgroundKindPicker: View {
     }
 }
 
-/// The video's shapes as small frames in a row, so the choice reads at a glance.
-private struct AspectPicker: View {
+/// The video's shapes as small frames in a row or grid, so the choice reads at a glance.
+struct AspectPicker: View {
     @Binding var selection: OutputAspect
     /// Width over height of the recording, drawn (dashed) for Auto.
     let sourceAspect: CGFloat
+    var options: [OutputAspect] = OutputAspect.allCases
+    /// Fixed column count when placed in narrow containers like the Inspector; `nil` lays out in one row.
+    var columns: Int? = nil
+    var tileMinHeight: CGFloat = 48
 
     var body: some View {
-        HStack(spacing: DS.Spacing.xxs) {
-            ForEach(OutputAspect.allCases) { aspect in
-                AspectTile(aspect: aspect, ratio: aspect.ratio ?? sourceAspect, isSelected: selection == aspect) {
-                    selection = aspect
+        Group {
+            if let columns {
+                let gridColumns = Array(repeating: GridItem(.flexible(), spacing: DS.Spacing.xxs), count: columns)
+                LazyVGrid(columns: gridColumns, spacing: DS.Spacing.xxs) {
+                    tiles
+                }
+            } else {
+                HStack(spacing: DS.Spacing.xxs) {
+                    tiles
                 }
             }
         }
@@ -276,10 +286,24 @@ private struct AspectPicker: View {
         .accessibilityLabel("Shape")
     }
 
+    private var tiles: some View {
+        ForEach(options) { aspect in
+            AspectTile(
+                aspect: aspect,
+                ratio: aspect.ratio ?? sourceAspect,
+                isSelected: selection == aspect,
+                minHeight: tileMinHeight
+            ) {
+                selection = aspect
+            }
+        }
+    }
+
     private struct AspectTile: View {
         let aspect: OutputAspect
         let ratio: CGFloat
         let isSelected: Bool
+        let minHeight: CGFloat
         let action: () -> Void
 
         private static let glyphBox = CGSize(width: 20, height: 16)
@@ -302,7 +326,7 @@ private struct AspectPicker: View {
             let tint: Color = isSelected ? DS.Palette.accent : DS.Palette.secondaryText
             let fill: Color = isSelected ? DS.Palette.accent.opacity(0.12) : DS.Palette.raisedSurface
             let dash: [CGFloat] = aspect == .auto ? [2.5, 2] : []
-            let weight: Font.Weight = isSelected ? .semibold : .regular
+            let weight: Font.Weight = isSelected ? .medium : .regular
             return Button(action: action) {
                 VStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2.5, style: .continuous)
@@ -316,7 +340,7 @@ private struct AspectPicker: View {
                         .minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(tint)
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(RoundedRectangle(cornerRadius: DS.Radius.medium, style: .continuous).fill(fill))
                 .contentShape(Rectangle())
             }

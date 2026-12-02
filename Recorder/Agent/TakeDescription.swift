@@ -51,8 +51,9 @@ enum AgentAspect {
         (.widescreen, "16:9"),
         (.standard, "4:3"),
         (.square, "1:1"),
-        (.portrait, "9:16"),
         (.vertical, "4:5"),
+        (.tall, "3:4"),
+        (.portrait, "9:16"),
         (.auto, "auto")
     ]
 
@@ -60,7 +61,7 @@ enum AgentAspect {
         names.first { $0.0 == aspect }?.1 ?? aspect.rawValue
     }
 
-    /// "16:9", "9:16", "1:1", "square", "widescreen", "auto"…
+    /// "16:9", "9:16", "1:1", "3:4", "square", "widescreen", "auto"…
     static func parse(_ text: String) -> OutputAspect? {
         let normalized = text.trimmingCharacters(in: .whitespaces).lowercased()
             .replacingOccurrences(of: "x", with: ":")
@@ -70,6 +71,7 @@ enum AgentAspect {
         }
         switch normalized {
         case "landscape", "wide": return .widescreen
+        case "x_tall": return .tall
         case "vertical_video", "reel", "reels", "shorts", "story", "tiktok": return .portrait
         default: return OutputAspect(rawValue: normalized)
         }

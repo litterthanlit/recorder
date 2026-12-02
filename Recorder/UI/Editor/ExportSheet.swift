@@ -156,8 +156,13 @@ struct ExportSheet: View {
 
     // MARK: - Settings
 
+    private var sourceAspect: CGFloat {
+        let size = editor.contentSize
+        return size.width > 0 && size.height > 0 ? size.width / size.height : 16.0 / 9.0
+    }
+
     private var settingsView: some View {
-        VStack(alignment: .leading, spacing: DS.Spacing.lg) {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
             targetSection
 
             InspectorLabeled("Format") {
@@ -199,6 +204,15 @@ struct ExportSheet: View {
 
             if options.usesSizeLimit {
                 sizeLimitSection
+            }
+
+            InspectorLabeled("Aspect ratio") {
+                AspectPicker(
+                    selection: editor.settingBinding(\.canvas.aspect, actionName: "Change Shape"),
+                    sourceAspect: sourceAspect,
+                    tileMinHeight: 42
+                )
+                InspectorHint(editor.editSettings.canvas.aspect.useCase)
             }
 
             InspectorLabeled("Size") {

@@ -8,8 +8,12 @@ enum OutputAspect: String, Codable, CaseIterable, Identifiable {
     case widescreen
     case standard
     case square
-    case portrait
     case vertical
+    case tall
+    case portrait
+
+    /// Single-post aspect ratios that display cleanly on X.
+    static let xPostRatios: [OutputAspect] = [.widescreen, .square, .vertical, .tall, .portrait]
 
     var id: String { rawValue }
 
@@ -19,8 +23,9 @@ enum OutputAspect: String, Codable, CaseIterable, Identifiable {
         case .widescreen: return "16:9"
         case .standard: return "4:3"
         case .square: return "1:1"
-        case .portrait: return "9:16"
         case .vertical: return "4:5"
+        case .tall: return "3:4"
+        case .portrait: return "9:16"
         }
     }
 
@@ -28,12 +33,17 @@ enum OutputAspect: String, Codable, CaseIterable, Identifiable {
     var useCase: String {
         switch self {
         case .auto: return "Same shape as the recording"
-        case .widescreen: return "YouTube, websites, presentations"
+        case .widescreen: return "X landscape, YouTube, websites"
         case .standard: return "Classic slides"
-        case .square: return "X, LinkedIn and Instagram feeds"
-        case .portrait: return "Reels, TikTok, Shorts"
-        case .vertical: return "Instagram and LinkedIn portrait"
+        case .square: return "X, LinkedIn and Instagram square"
+        case .vertical: return "X and Instagram 4:5 portrait"
+        case .tall: return "X tall uncropped post (3:4)"
+        case .portrait: return "X vertical, Reels, TikTok, Shorts"
         }
+    }
+
+    var isXPostRatio: Bool {
+        Self.xPostRatios.contains(self)
     }
 
     /// Width over height; `nil` for `.auto`.
@@ -43,8 +53,9 @@ enum OutputAspect: String, Codable, CaseIterable, Identifiable {
         case .widescreen: return 16.0 / 9.0
         case .standard: return 4.0 / 3.0
         case .square: return 1
-        case .portrait: return 9.0 / 16.0
         case .vertical: return 4.0 / 5.0
+        case .tall: return 3.0 / 4.0
+        case .portrait: return 9.0 / 16.0
         }
     }
 
