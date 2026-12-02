@@ -8,18 +8,18 @@ import Foundation
 /// the menu bar out instead (`ScreenRecorderOptions.cropsMenuBar`).
 @MainActor
 final class PresentationModeManager {
-    private static let restoreDefaultsKey = "presentationMode.dockAutohideRestoreValue"
+    private nonisolated static let restoreDefaultsKey = "presentationMode.dockAutohideRestoreValue"
     private static let scriptQueue = DispatchQueue(label: "com.recorder.presentation-mode")
 
     private var isActive = false
 
     /// Restores the Dock's auto-hide preference if a previous session crashed or was
     /// force-quit while presentation mode was active.
-    static func recoverDockIfNeeded(defaults: UserDefaults = .standard) {
-        guard let saved = defaults.object(forKey: restoreDefaultsKey) as? Bool else { return }
+    static func recoverDockIfNeeded() {
+        guard let saved = UserDefaults.standard.object(forKey: restoreDefaultsKey) as? Bool else { return }
         scriptQueue.async {
             if setDockAutohide(saved) {
-                defaults.removeObject(forKey: restoreDefaultsKey)
+                UserDefaults.standard.removeObject(forKey: restoreDefaultsKey)
             }
         }
     }
