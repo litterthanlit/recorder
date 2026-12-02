@@ -152,10 +152,14 @@ struct TakeResolverTests {
         #expect(AgentAspect.parse("16:9") == .widescreen)
         #expect(AgentAspect.parse("9x16") == .portrait)
         #expect(AgentAspect.parse("1/1") == .square)
+        #expect(AgentAspect.parse("3:4") == .tall)
+        #expect(AgentAspect.parse("3x4") == .tall)
+        #expect(AgentAspect.parse("tall") == .tall)
         #expect(AgentAspect.parse("Reels") == .portrait)
         #expect(AgentAspect.parse("square") == .square)
         #expect(AgentAspect.parse("7:3") == nil)
         #expect(AgentAspect.name(.vertical) == "4:5")
+        #expect(AgentAspect.name(.tall) == "3:4")
     }
 }
 

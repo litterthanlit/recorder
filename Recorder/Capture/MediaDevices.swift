@@ -17,7 +17,7 @@ enum MediaDevices {
     }
 
     static func microphones() -> [MediaDeviceInfo] {
-        let deviceTypes: [AVCaptureDevice.DeviceType] = [.builtInMicrophone, .external]
+        let deviceTypes: [AVCaptureDevice.DeviceType] = [.microphone, .external]
         return AVCaptureDevice.DiscoverySession(
             deviceTypes: deviceTypes,
             mediaType: .audio,

@@ -12,8 +12,12 @@ struct CanvasLayoutTests {
         #expect(CanvasSpec(aspect: .portrait, resolution: .hd1080).pixelSize(source: retinaSource) == CGSize(width: 1080, height: 1920))
         #expect(CanvasSpec(aspect: .square, resolution: .hd720).pixelSize(source: retinaSource) == CGSize(width: 720, height: 720))
         #expect(CanvasSpec(aspect: .vertical, resolution: .hd1080).pixelSize(source: retinaSource) == CGSize(width: 1080, height: 1350))
+        #expect(CanvasSpec(aspect: .tall, resolution: .hd720).pixelSize(source: retinaSource) == CGSize(width: 720, height: 960))
+        #expect(CanvasSpec(aspect: .tall, resolution: .hd1080).pixelSize(source: retinaSource) == CGSize(width: 1080, height: 1440))
+        #expect(CanvasSpec(aspect: .tall, resolution: .qhd1440).pixelSize(source: retinaSource) == CGSize(width: 1440, height: 1920))
         #expect(CanvasSpec(aspect: .standard, resolution: .qhd1440).pixelSize(source: retinaSource) == CGSize(width: 1920, height: 1440))
         #expect(CanvasSpec(aspect: .widescreen, resolution: .uhd2160).pixelSize(source: retinaSource) == CGSize(width: 3840, height: 2160))
+        #expect(OutputAspect.xPostRatios == [.widescreen, .square, .vertical, .tall, .portrait])
     }
 
     @Test func autoKeepsTheRecordingsShape() {

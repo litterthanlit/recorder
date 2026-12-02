@@ -299,17 +299,48 @@ private enum AudioGainTap {
                 }
             }
         )
-        var tap: Unmanaged<MTAudioProcessingTap>?
-        let status = MTAudioProcessingTapCreate(
-            kCFAllocatorDefault,
-            &callbacks,
-            kMTAudioProcessingTapCreationFlag_PreEffects,
-            &tap
-        )
-        guard status == noErr, let tap else {
+        guard let tap = createTap(
+            using: MTAudioProcessingTapCreate,
+            callbacks: &callbacks,
+            flags: kMTAudioProcessingTapCreationFlag_PreEffects
+        ) else {
             retained.release()
             return nil
         }
-        return tap.takeRetainedValue()
+        return tap
+    }
+
+    // macOS 15 / Xcode 16 SDK imports tapOut as Unmanaged<MTAudioProcessingTap>?.
+    private static func createTap(
+        using create: (
+            CFAllocator?,
+            UnsafePointer<MTAudioProcessingTapCallbacks>,
+            MTAudioProcessingTapCreationFlags,
+            UnsafeMutablePointer<Unmanaged<MTAudioProcessingTap>?>
+        ) -> OSStatus,
+        callbacks: inout MTAudioProcessingTapCallbacks,
+        flags: MTAudioProcessingTapCreationFlags
+    ) -> MTAudioProcessingTap? {
+        var rawTap: Unmanaged<MTAudioProcessingTap>?
+        let status = create(kCFAllocatorDefault, &callbacks, flags, &rawTap)
+        guard status == noErr, let rawTap else { return nil }
+        return rawTap.takeRetainedValue()
+    }
+
+    // macOS 26+ / Xcode 26+ SDK adds CM_RETURNS_RETAINED_PARAMETER so tapOut is ARC-managed.
+    private static func createTap(
+        using create: (
+            CFAllocator?,
+            UnsafePointer<MTAudioProcessingTapCallbacks>,
+            MTAudioProcessingTapCreationFlags,
+            UnsafeMutablePointer<MTAudioProcessingTap?>
+        ) -> OSStatus,
+        callbacks: inout MTAudioProcessingTapCallbacks,
+        flags: MTAudioProcessingTapCreationFlags
+    ) -> MTAudioProcessingTap? {
+        var tap: MTAudioProcessingTap?
+        let status = create(kCFAllocatorDefault, &callbacks, flags, &tap)
+        guard status == noErr else { return nil }
+        return tap
     }
 }
